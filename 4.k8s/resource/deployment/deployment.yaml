@@ -1,10 +1,11 @@
-apiVersion: apps/v1	 #group/version
+#Tạo và download yaml từ rancher ->Xóa phần k cần thiết và tinh chỉnh 
+apiVersion: apps/v1	
 kind: Deployment
 metadata:
   labels:
     workload.user.cattle.io/workloadselector: apps.deployment-car-serv-car-serv-deployment # xac dinh va chi dinh chinh xac ung dung do
   name: car-serv-deployment
-  namespace: car-serv# nen chi dinh chinh xac=> khong can chon namespace ben canh
+  namespace: car-serv # nen chi dinh chinh xac
 spec:
   replicas: 2
   revisionHistoryLimit: 11 # neu xoa di => default : 10
