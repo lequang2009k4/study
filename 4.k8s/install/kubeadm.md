@@ -54,7 +54,7 @@ cd /home/devops
 
 ```bash
 sudo swapoff -a
-sudo sed -i '/swap.img/s/^/#/' /etc/fstab
+sudo sed -i '/swap.img/s/^/#/' /etc/fstab // thêm dấu #(comment) trước dòng kia để vô hiệu hóa
 ```
 
 ### 2.5. Cấu hình và nạp các mô-đun kernel
