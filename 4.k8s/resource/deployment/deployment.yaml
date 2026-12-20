@@ -1,13 +1,13 @@
-apiVersion: apps/v1	 //group/version
+apiVersion: apps/v1	 #group/version
 kind: Deployment
 metadata:
   labels:
-    workload.user.cattle.io/workloadselector: apps.deployment-car-serv-car-serv-deployment // xac dinh va chi dinh chinh xac ung dung do
+    workload.user.cattle.io/workloadselector: apps.deployment-car-serv-car-serv-deployment # xac dinh va chi dinh chinh xac ung dung do
   name: car-serv-deployment
-  namespace: car-serv// nen chi dinh chinh xac=> khong can chon namespace ben canh
+  namespace: car-serv# nen chi dinh chinh xac=> khong can chon namespace ben canh
 spec:
   replicas: 2
-  revisionHistoryLimit: 11 // neu xoa di => default : 10
+  revisionHistoryLimit: 11 # neu xoa di => default : 10
   selector:
     matchLabels:
       workload.user.cattle.io/workloadselector: apps.deployment-car-serv-car-serv-deployment
