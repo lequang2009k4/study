@@ -4,7 +4,7 @@ metadata:
   name: car-serv
   namespace: car-serv
 spec:
-  containers:
+  containers: #dù là số nhiều, nhưng cũng chỉ nên triển khai 1 container trong 1 pod
   - name: car-serv
     image: elroydevops/car-serv
     ports:
