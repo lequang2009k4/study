@@ -195,6 +195,14 @@ mkdir -p "$HOME/.kube"
 sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
 sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
 ```
+### 4.3. Chỉ định xuống làm worker
+
+
+```bash
+kubectl taint nodes k8s-master-1 node-role.kubernetees.io/control-plane:NoSchedule-
+kubectl taint nodes k8s-master-2 node-role.kubernetees.io/control-plane:NoSchedule-
+kubectl taint nodes k8s-master-3 node-role.kubernetees.io/control-plane:NoSchedule-
+```
 
 ## 5. Đặt lại cụm đã khởi tạo (tùy chọn)
 
