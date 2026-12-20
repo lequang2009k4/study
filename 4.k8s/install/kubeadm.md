@@ -15,6 +15,7 @@ Nên dùng mạng bridge
 | `k8s-master-2` | Ubuntu 22.04 | `192.168.1.112` | 3 GB | 2 |
 | `k8s-master-3` | Ubuntu 22.04 | `192.168.1.113` | 3 GB | 2 |
 
+Sửa hostname, địa chỉ IP
 ## 2. Chuẩn bị trên cả ba máy chủ
 
 ### 2.1. Khai báo tên máy chủ
