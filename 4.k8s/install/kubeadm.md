@@ -7,13 +7,14 @@ Hoàn thành phần 2 trên cả ba máy chủ, sau đó chọn **một** mô h�
 - **Phần 5** chỉ dùng khi cần đặt lại cụm đã khởi tạo.
 
 ## 1. Cấu hình tài nguyên
+Nên dùng mạng bridge
 
 | Hostname | Hệ điều hành | Địa chỉ IP | RAM tối thiểu | CPU tối thiểu |
 | --- | --- | --- | ---: | ---: |
 | `k8s-master-1` | Ubuntu 22.04 | `192.168.1.111` | 3 GB | 2 |
 | `k8s-master-2` | Ubuntu 22.04 | `192.168.1.112` | 3 GB | 2 |
 | `k8s-master-3` | Ubuntu 22.04 | `192.168.1.113` | 3 GB | 2 |
-Nên dùng mạng bridge
+
 ## 2. Chuẩn bị trên cả ba máy chủ
 
 ### 2.1. Khai báo tên máy chủ
