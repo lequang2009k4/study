@@ -1,186 +1,205 @@
-Cấu hình tài nguyên
+# Cài đặt cụm Kubernetes trên Ubuntu 22.04 bằng kubeadm
 
-Hostname	    OS	            IP	        RAM (tối thiểu)	CPU (tối thiểu)
-k8s-master-1	Ubuntu 22.04	192.168.1.111	3G	            2
-k8s-master-2	Ubuntu 22.04	192.168.1.112	3G	            2
-k8s-master-3	Ubuntu 22.04	192.168.1.113	3G	            2
- 
-Thực hiện trên cả 3 servers
+Hoàn thành phần 2 trên cả ba máy chủ, sau đó chọn **một** mô hình theo bài giảng.
 
-Thêm hosts
+- **Phần 3** dùng 1 master và 2 worker.
+- **Phần 4** dùng 3 master.
+- **Phần 5** chỉ dùng khi cần đặt lại cụm đã khởi tạo.
 
-# vi /etc/hosts/
-Nội dung cấu hình
+## 1. Cấu hình tài nguyên
 
+| Hostname | Hệ điều hành | Địa chỉ IP | RAM tối thiểu | CPU tối thiểu |
+| --- | --- | --- | ---: | ---: |
+| `k8s-master-1` | Ubuntu 22.04 | `192.168.1.111` | 3 GB | 2 |
+| `k8s-master-2` | Ubuntu 22.04 | `192.168.1.112` | 3 GB | 2 |
+| `k8s-master-3` | Ubuntu 22.04 | `192.168.1.113` | 3 GB | 2 |
+
+## 2. Chuẩn bị trên cả ba máy chủ
+
+### 2.1. Khai báo tên máy chủ
+
+```bash
+sudo vi /etc/hosts
+```
+
+Thêm ba dòng sau vào cuối tệp, giữ nguyên các mục hiện có.
+
+```text
 192.168.1.111 k8s-master-1
 192.168.1.112 k8s-master-2
 192.168.1.113 k8s-master-3
- 
- # echo -e "192.168.100.105 k8s-master-1n192.168.100.106 k8s-master-2n192.168.100.107 k8s-master-3" | sudo tee -a /etc/hosts
+```
 
-Cập nhật và nâng cấp hệ thống
+### 2.2. Cập nhật và nâng cấp hệ thống
 
-# sudo apt update -y && sudo apt upgrade -y
- 
+```bash
+sudo apt update -y && sudo apt upgrade -y
+```
 
-Tạo user devops và chuyển sang user devops
+### 2.3. Tạo và chuyển sang tài khoản `devops`
 
-# adduser devops
-# su devops
-# usermod -aG sudo devops 
-# cd /home/devops
- 
+Đảm bảo tài khoản `devops` có quyền dùng `sudo` cho các bước tiếp theo.
 
-Tắt swap
+```bash
+sudo adduser devops
+su devops
+cd /home/devops
+```
 
+### 2.4. Tắt swap
+
+```bash
 sudo swapoff -a
 sudo sed -i '/swap.img/s/^/#/' /etc/fstab
- 
+```
 
-Cấu hình module kernel
+### 2.5. Cấu hình và nạp các mô-đun kernel
 
-# vi /etc/modules-load.d/containerd.conf
-Nội dung sau:
+```bash
+sudo vi /etc/modules-load.d/containerd.conf
+```
 
+Ghi hai dòng sau vào tệp.
+
+```text
 overlay
 br_netfilter
- 
-hoặc: 
-# echo -e "overlaynbr_netfilter" | sudo tee /etc/modules-load.d/containerd.conf > /dev/null
-Tải module kernel
+```
 
-# sudo modprobe overlay
-# 
- 
+Nạp các mô-đun vào kernel.
 
-Cấu hình hệ thống mạng
+```bash
+sudo modprobe overlay
+sudo modprobe br_netfilter
+```
 
-# echo "net.bridge.bridge-nf-call-ip6tables = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
-# echo "net.bridge.bridge-nf-call-iptables = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
-# echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
- 
+### 2.6. Cấu hình mạng và áp dụng các tham số sysctl
 
-Áp dụng cấu hình sysctl
+```bash
+echo "net.bridge.bridge-nf-call-ip6tables = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
+echo "net.bridge.bridge-nf-call-iptables = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
+echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.d/kubernetes.conf
+sudo sysctl --system
+```
 
-# sudo sysctl --system
- 
+### 2.7. Cài các gói cần thiết và thêm kho Docker
 
-Cài đặt các gói cần thiết và thêm kho Docker
+```bash
+sudo apt install -y curl gnupg2 software-properties-common apt-transport-https ca-certificates
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/docker.gpg
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+```
 
-# sudo apt install -y curl gnupg2 software-properties-common apt-transport-https ca-certificates ( thấy giao diện-> chỉ cần tab-> Oke để bỏ qua )
-# sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmour -o /etc/apt/trusted.gpg.d/docker.gpg
-# sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
- 
+### 2.8. Cài đặt containerd
 
-Cài đặt containerd
+```bash
+sudo apt update -y
+sudo apt install -y containerd.io
+```
 
-# sudo apt update -y
-# sudo apt install -y containerd.io
- 
+### 2.9. Cấu hình và khởi động containerd
 
-Cấu hình containerd
+```bash
+containerd config default | sudo tee /etc/containerd/config.toml >/dev/null 2>&1
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+```
 
-# containerd config default | sudo tee /etc/containerd/config.toml >/dev/null 2>&1
-# sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml
- 
+### 2.10. Thêm kho Kubernetes v1.30
 
-Khởi động containerd
+```bash
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /" \
+  | sudo tee /etc/apt/sources.list.d/kubernetes.list
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+```
 
-# sudo systemctl restart containerd
-# sudo systemctl enable containerd
- 
+### 2.11. Cài đặt và giữ phiên bản các gói Kubernetes
 
-Thêm kho lưu trữ Kubernetes
+```bash
+sudo apt update -y
+sudo apt install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+```
 
+> **Trước khi chạy `kubeadm join`** ở phần 3 hoặc 4, thay `your_token` và `your_sha` bằng giá trị tương ứng trong lệnh do `kubeadm init` trả về. Với mô hình 3 master, thay cả `your_cert` bằng giá trị của `--certificate-key`.
 
-# echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list 
-( ver: stable-> 1.30)
-# curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
- 
-Cài đặt các gói Kubernetes
-# sudo apt update -y
-( Khi thêm 1 giá trị trên hệ thống=> update lại)
-# sudo apt install -y kubelet kubeadm kubectl
+## 3. Mô hình 1 master và 2 worker
 
-# sudo apt-mark hold kubelet kubeadm kubectl
-( Giữ lại phiên bản khi dùng lệnh apt update)
- 
+### 3.1. Khởi tạo cụm trên `k8s-master-1`
 
- 
+```bash
+sudo kubeadm init
+```
 
-Xem tiếp bài giảng để cài đặt K8s cluster phù hợp (xác định mô hình cụm cần cài đặt và reset cụm nếu cài không như mong muốn)
+Cấu hình `kubectl` và cài Calico.
 
-Khối lệnh reset cụm khi đã khởi tạo cụm
+```bash
+mkdir -p "$HOME/.kube"
+sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml
+```
 
-# sudo kubeadm reset -f
-# sudo rm -rf /var/lib/etcd
-# sudo rm -rf /etc/kubernetes/manifests/*
- 
+### 3.2. Thêm `k8s-master-2` và `k8s-master-3` làm worker
 
-Mô hình đầu tiên:  1 master 2 worker
+Chạy lệnh sau trên từng máy.
 
-Thực hiện trên server k8s-master-1
+```bash
+sudo kubeadm join 192.168.1.111:6443 \
+  --token your_token \
+  --discovery-token-ca-cert-hash your_sha
+```
 
-# sudo kubeadm init
-# mkdir -p $HOME/.kube
-# sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
-# sudo chown $(id -u):$(id -g) $HOME/.kube/config
-# kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml
-( Thêm network=> calico. Nếu không, kubectl get node(no)=> Trạng thái NotReady)
- 
+## 4. Mô hình 3 master
 
-Thực hiện trên server k8s-master-2 và k8s master-3
+> Bài giảng đề cập đến việc dùng các master kiêm worker. Các lệnh bên dưới chỉ trình bày bước thiết lập control plane. Xem video bài giảng để biết thêm về cách chạy ứng dụng trên các master.
 
-# sudo kubeadm join 192.168.1.111:6443 --token your_token --discovery-token-ca-cert-hash your_sha
-( Join cụm theo hướng dẫn)
- 
+### 4.1. Khởi tạo cụm trên `k8s-master-1`
 
- 
+```bash
+sudo kubeadm init --control-plane-endpoint "192.168.1.111:6443" --upload-certs
+```
 
-Mô hình thứ hai: 3 master (worker) – xem video bài giảng để hiểu
+Cấu hình `kubectl` và cài Calico.
 
-Thực hiện trên server k8s-master-1
+```bash
+mkdir -p "$HOME/.kube"
+sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml
+```
 
-# sudo kubeadm init --control-plane-endpoint "192.168.1.105:6443" --upload-certs
-( endpoint=> ip: port, upload-cert=> xác thực cho server khác muốn join)
+### 4.2. Thêm `k8s-master-2` và `k8s-master-3` vào control plane
 
-# mkdir -p $HOME/.kube ( Tạo thư mục .kube ở user hiện tại)
-# sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config  ( coppy config kubeadm vào thư mục vừa tạo)
-# sudo chown $(id -u):$(id -g) $HOME/.kube/config( thay đổi chủ sở hữu để có thể dùng được)
-# kubectl get nodes
-# kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml
+Chạy lệnh sau trên từng máy.
 
-Thực hiện trên server k8s-master-2 và k8s-master-3
+```bash
+sudo kubeadm join 192.168.1.111:6443 \
+  --token your_token \
+  --discovery-token-ca-cert-hash your_sha \
+  --control-plane \
+  --certificate-key your_cert
+```
 
-# sudo kubeadm join 192.168.1.111:6443 --token your_token --discovery-token-ca-cert-hash your_sha --control-plane --certificate-key your_cert
-( join với vai trò là root)
-setup 
-# mkdir -p $HOME/.kube 
-# sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config 
-# sudo chown $(id -u):$(id -g) $HOME/.kube/config
+Sau khi mỗi máy gia nhập cụm thành công, cấu hình `kubectl` trên máy đó.
 
-chỉ định cả 3 làm worker( đổi x =1, 2, 3)
-kubectl taint nodes k8s-master-2 node-role.kubernetes.io/control-plane:NoSchedule-
+```bash
+mkdir -p "$HOME/.kube"
+sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+```
 
-Cài ingress nginx
+## 5. Đặt lại cụm đã khởi tạo (tùy chọn)
 
-Cài đặt Helm
+> **Cảnh báo**  
+> Các lệnh này đặt lại cấu hình Kubernetes và xóa dữ liệu etcd cục bộ cùng các manifest trên máy đang thao tác. Chỉ chạy khi chủ động đặt lại máy đó. Sao lưu dữ liệu cần giữ trước khi thực hiện.
 
-# wget https://get.helm.sh/helm-v3.16.2-linux-amd64.tar.gz
-# tar xvf helm-v3.16.2-linux-amd64.tar.gz
-# sudo mv linux-amd64/helm /usr/bin/
-# helm version
- 
+```bash
+sudo kubeadm reset -f
+sudo rm -rf /var/lib/etcd
+sudo rm -rf /etc/kubernetes/manifests/*
+```
 
-Cài đặt Ingress controller
-
-# helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-# helm repo update
-# helm pull ingress-nginx/ingress-nginx
-# tar -xzf ingress-nginx-4.11.3.tgz
-# vi ingress-nginx/values.yaml
->> Sửa type: LoadBalancing => type: NodePort
->> Sửa nodePort http: "" => http: "30080"
->> Sửa nodePort https: "" => https: "30443"
-# kubectl create ns ingress-nginx
-# helm -n ingress-nginx install ingress-nginx -f ingress-nginx/values.yaml ingress-nginx
