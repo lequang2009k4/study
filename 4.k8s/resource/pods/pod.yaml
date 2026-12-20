@@ -8,4 +8,4 @@ spec:
   - name: car-serv
     image: elroydevops/car-serv
     ports:
-    - containerPort: 80( xem rõ trên dockerhub: tags-> layer nào->expose 80)
+    - containerPort: 80 # xem rõ trên dockerhub: tags-> layer nào->expose 80
