@@ -32,6 +32,7 @@ Thêm ba dòng sau vào cuối tệp, giữ nguyên các mục hiện có.
 192.168.1.113 k8s-master-3
 ```
 
+shutdown -> khởi động lại -> snapshot
 ### 2.2. Cập nhật và nâng cấp hệ thống
 
 ```bash
