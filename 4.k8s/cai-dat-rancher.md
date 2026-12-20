@@ -73,8 +73,7 @@ Trong thư mục chứa `docker-compose.yml`, kiểm tra cấu hình, khởi đ�
 docker compose config --quiet && docker compose up -d
 docker compose ps
 ```
-
-# docker run --name rancher-server -d --restart=unless-stopped -p 80:80 -p 443:443 -v /data/rancher:/var/lib/rancher --privileged rancher/rancher:v2.9.2
+docker run --name rancher-server -d --restart=unless-stopped -p 80:80 -p 443:443 -v /data/rancher:/var/lib/rancher --privileged rancher/rancher:v2.9.2
 
 ## 4. Lấy mật khẩu khởi tạo Rancher
 
