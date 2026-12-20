@@ -47,10 +47,10 @@ Chỉ tiếp tục khi kết quả hiển thị `/dev/sdb` được gắn tại 
 
 ## 2. Tạo tệp `docker-compose.yml`
 
-Lưu cấu hình sau vào tệp `docker-compose.yml` trong thư mục triển khai.
+Lưu cấu hình sau vào tệp `docker-compose.yml` trong thư mục triển khai /data/rancher.
 
 ```yaml
-version: '3'
+version: '3' #chú ý check rancher version metrics với k8s version
 
 services:
   rancher-server:
