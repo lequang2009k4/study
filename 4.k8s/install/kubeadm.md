@@ -45,6 +45,7 @@ sudo apt update -y && sudo apt upgrade -y
 
 ```bash
 sudo adduser devops
+usermod -aG sudo devops
 su devops
 cd /home/devops
 ```
