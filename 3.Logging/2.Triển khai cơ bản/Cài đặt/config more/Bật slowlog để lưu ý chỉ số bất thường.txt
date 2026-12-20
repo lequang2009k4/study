@@ -1,0 +1,16 @@
+# Indexing slowlog
+curl --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic:KHFDPeU6 
+  -X PUT "https://localhost:9200/devopseduvn-logs-*/_settings" 
+  -H "Content-Type: application/json" -d '{
+    "index.indexing.slowlog.threshold.index.warn": "1s",
+    "index.indexing.slowlog.threshold.index.info": "500ms",
+    "index.indexing.slowlog.source": "1000"
+  }'
+
+# Search slowlog
+curl --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic:KHFDPeU6 
+  -X PUT "https://localhost:9200/devopseduvn-logs-*/_settings" 
+  -H "Content-Type: application/json" -d '{
+    "index.search.slowlog.threshold.query.warn": "2s",
+    "index.search.slowlog.threshold.fetch.warn": "1s"
+  }'

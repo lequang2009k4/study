@@ -1,0 +1,2 @@
+// service da bat voi cluster ip
+//resource , nếu thiet bi nao có tài nguyên yếu nên de cpu +memory thap

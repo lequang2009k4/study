@@ -1,0 +1,6 @@
+server {
+  listen 8081;
+  root /projects/todolist/dist/;
+  index index.html;
+  try_files $uri $uri/ /index.html;
+}

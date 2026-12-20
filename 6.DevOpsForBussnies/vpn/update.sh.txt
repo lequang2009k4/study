@@ -1,0 +1,20 @@
+VER=$(curl -s https://api.github.com/repos/ngoduykhanh/wireguard-ui/releases/latest | grep '"tag_name":' | cut -d '"' -f4)
+
+if [[ -z "$VER" ]]; then
+    echo "Error: Unable to fetch latest version."
+    exit 1
+fi
+
+FILE="wireguard-ui-$VER-linux-amd64.tar.gz"
+echo "Downloading $FILE"
+curl -sL "https://github.com/ngoduykhanh/wireguard-ui/releases/download/$VER/$FILE" -o $FILE
+
+if [[ -f "$FILE" ]]; then
+    echo "Extracting $FILE"
+    tar xvf $FILE || echo "Error extracting $FILE"
+else
+    echo "Download failed."
+fi
+
+echo "Restarting wgui-web.service"
+systemctl restart wgui-web.service

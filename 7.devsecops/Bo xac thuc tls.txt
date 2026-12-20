@@ -1,0 +1,23 @@
+*Bo xac thuc tls
+
+mkdir -p /etc/gitlab-runner/certs
+cp /path/to/gitlab.crt /etc/gitlab-runner/certs/
+
+docker run -d --name gitlab-runner --restart always \
+  -v /srv/gitlab-runner/config:/etc/gitlab-runner \
+  -v /etc/gitlab-runner/certs:/usr/local/share/ca-certificates/gitlab.crt \
+  gitlab/gitlab-runner:latest
+
+docker exec -it gitlab-runner bash
+update-ca-certificates
+
+
+docker exec -it gitlab-runner gitlab-runner register --tls-ca-file /etc/gitlab-runner/certs/gitlab.crt
+
+
+* server
+echo | openssl s_client -connect git21.mobiplus.vn:443 | openssl x509 > /tmp/gitlab.crt
+sudo cp /tmp/gitlab.crt /etc/pki/ca-trust/source/anchors/
+sudo update-ca-trust
+gitlab-runner register --tls-ca-file /etc/gitlab-runner/certs/gitlab.crt
+

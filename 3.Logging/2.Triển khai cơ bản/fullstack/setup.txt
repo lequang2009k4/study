@@ -1,0 +1,17 @@
+Thực hiện trên dev-server
+
+Cài đặt các công cụ cần thiết
+$ sudo apt update -y
+$ sudo apt install unzip -y
+$ sudo apt install mariadb-server -y
+$ sudo apt install openjdk-21-jdk -y
+$ sudo apt install maven -y
+$ sudo apt install docker.io
+
+Thiết lập database
+$ mysql -u root
+>> CREATE DATABASE ecommerce_db;
+>> CREATE USER 'ecommerce'@'%' IDENTIFIED BY 'StrongPa55WorD';
+>> GRANT ALL PRIVILEGES ON ecommerce_db.* TO 'ecommerce'@'%';
+>> FLUSH PRIVILEGES;
+>> exit

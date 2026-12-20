@@ -1,0 +1,25 @@
+kind: role
+version: v7
+metadata:
+  name: base
+spec:
+  allow:
+    logins: ["dev1"]
+  deny:
+    rules:
+      - resources: ["node"]
+        verbs: ["*"]
+
+
+// khi cấp quyền, ex: sv loadbalancer
+
+kind: role
+version: v7
+metadata:
+  name: base
+spec:
+  allow:
+    logins: ["dev1"] //notice: adduser dev1 on sv loadbalancer
+  node_labels:
+    namesv: loadbalancer
+

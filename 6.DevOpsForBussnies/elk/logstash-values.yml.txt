@@ -1,0 +1,53 @@
+// sua lam sao cho logstah ket noi toi elastic search
+## 1 ##
+extraEnvs: // mac dinh sẽ khong dươc cau hinh -> sửa cấu hình tới elastic search, us+pw khai bao trong secret-> ti get secret ra de truy cap
+    - name: "ELASTICSEARCH_USERNAME"
+      valueFrom:
+        secretKeyRef:
+          name: elasticsearch-master-credentials
+          key: username
+    - name: "ELASTICSEARCH_PASSWORD"
+      valueFrom:
+        secretKeyRef:
+          name: elasticsearch-master-credentials
+          key: password
+
+## 2 ##
+logstashPipeline: //input xu ly du lieu tho +output, mac dinh sẽ k duoc cau hình
+  logstash.conf: |
+    input {
+      beats {
+        port => 5044// thu thap tu fibeat o port 5044
+      }
+    }
+
+     output {
+      elasticsearch { 
+        hosts => "https://elasticsearch-master:9200"// service như sau, có master-> trien khai duoi dang cluster 3 pod
+        cacert => "/usr/share/logstash/config/elasticsearch-master-certs/ca.crt" //ca cert-> dung https
+        user => '${ELASTICSEARCH_USERNAME}'  # Elasticsearch username đã khai bao o tren
+        password => '${ELASTICSEARCH_PASSWORD}' # Elasticsearch password đã khai bao o tren
+      }
+    }
+
+## 3 ##
+secretMounts: //https, mac dinh chua config
+  - name: "elasticsearch-master-certs"
+    secretName: "elasticsearch-master-certs"
+    path: "/usr/share/logstash/config/elasticsearch-master-certs"
+
+## 4 ##
+service:// mac dinh chua dươc bat, can phai cau hinh vi ta phai truy cap qua servce voi type cluster ip
+  annotations: {}
+  type: ClusterIP
+  loadBalancerIP: ""
+  ports:
+    - name: beats
+      port: 5044
+      protocol: TCP
+      targetPort: 5044
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+//ingress thi chua can thiet-> ta co the tao ben ngoai thì nên tạo vì nó cơ động hơn nhiều

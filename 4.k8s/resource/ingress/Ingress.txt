@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: car-serv-ingress
+  namespace: car-serv
+spec:
+  ingressClassName: nginx //nếu ko có =>  404
+  rules:
+    - host: car-serv-onpre.devopsedu.vn//hostname
+      http:
+        paths:
+          - backend:
+              service:
+                name: car-serv1-service
+                port:
+                  number: 80
+            path: /
+            pathType: Prefix // chỉ định den đường dẫn cụ thể
+
+
+
+( bỏ tls nếu không có cert https, và truy cập http. Nếu không This site can't be reached, checking the proxy and the firewall)

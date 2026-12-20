@@ -1,0 +1,30 @@
+curl --cacert /etc/elasticsearch/certs/http_ca.crt 
+  -u elastic:KHFDPeU6 
+  -X PUT "https://localhost:9200/_slm/policy/daily_01h" 
+  -H "Content-Type: application/json" 
+  -d '{
+    "schedule": "0 0 1 * * ?",
+    "name": "<daily-{now/d}>",
+    "repository": "local_fs",
+    "config": { "include_global_state": true },
+    "retention": {
+      "expire_after": "30d",
+      "min_count": 7,
+      "max_count": 60
+    }
+  }'
+ 
+
+Các câu lệnh kiểm tra
+
+# Xem policy
+curl --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic:KHFDPeU6 
+  -X GET "https://localhost:9200/_slm/policy/daily_01h?pretty"
+
+# Thực thi ngay (test)
+curl --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic:KHFDPeU6 
+  -X POST "https://localhost:9200/_slm/policy/daily_01h/_execute?pretty"
+
+# Xem lịch sử/ trạng thái SLM
+curl --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic:KHFDPeU6 
+  -X GET "https://localhost:9200/_slm/status?pretty"

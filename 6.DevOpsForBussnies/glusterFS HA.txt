@@ -1,0 +1,141 @@
+Thực hiện trên cả 3 servers
+
+ 
+Cài đặt và cấu hình GlusterFS trên cả 3 servers
+
+# sudo apt install glusterfs-server -y
+# sudo systemctl start glusterd && sudo systemctl enable glusterd
+ //start và enabled service
+
+Thiết lập peer giữa các máy chủ GlusterFS trên storage-master-1 tới 2 server còn lại
+
+
+# sudo gluster peer probe storage-master-2
+# sudo gluster peer probe storage-master-3
+# sudo gluster peer status
+# sudo gluster volume create vol_devopseduvn_storage replica 3 transport tcp storage-master-1:/data/devopseduvn storage-master-2:/data/devopseduvn storage-master-3:/data/devopseduvn //tạo volumne
+# sudo gluster volume start vol_devopseduvn_storage //start volumn
+
+ Cấp quyền trên cả 3 servers
+
+# sudo mkdir -p /data/
+# sudo chown -R nobody:nogroup /data/
+
+
+
+Cách 1: sử dụng trực tiếp GlusterFS cluster
+Thực hiện trên 1 server để test
+
+Cài đặt glusterfs client
+
+# echo "192.168.100.109 storage-master-1" >> /etc/hosts/
+# apt install glusterfs-client -y
+# mkdir /data/test
+# mount -t glusterfs storage-master-1:vol_devopseduvn_storage /data/test //mount voulumn từ server 1 tới thư mục test
+# touch /data/test/create_file_from_client.txt -> có cả trên  3 server
+ 
+
+umount khi muốn sử dụng cách 2
+
+# umount /data/test/ 
+ 
+
+Cách 2: sử dụng GlusterFS + NFS
+Off nfs.disable
+
+# sudo gluster volume set vol_devopseduvn_storage nfs.disable off
+ Off nfs.disable trên 1 sv vì volume  ở dạng cluster
+
+Thực hiện trên cả 3 servers -> cấu hình HA	
+# sudo apt install nfs-kernel-server -y
+ 
+
+Thêm cấu hình vào /etc/exports
+
+# echo "/data/devopseduvn/ *(rw,sync,no_subtree_check,fsid=0)" | sudo tee -a /etc/exports
+share *: tất cả-> có thể chỉ định IP
+# sudo exportfs -ra
+ 
+
+Cài đặt keepalive( cấu hình VIP)
+
+# sudo apt install keepalived -y
+# sudo systemctl start keepalived 
+# sudo systemctl enable keepalived
+ 
+
+Thực hiện trên server storage-master-1
+
+echo "vrrp_instance VI_1 {  //interface 
+    state MASTER  //master
+    interface ens33  //ip a || cat netplan
+    virtual_router_id 51  
+    priority 100  // do uu tiên , chỉ cần master cao nhất
+    advert_int 1  
+    authentication {  
+        auth_type PASS  //dung pw 
+        auth_pass ZNQDHQL3ZoFp58  
+    }  
+    virtual_ipaddress {  
+        192.168.100.112/24  //IP VIP
+    }  
+}" | sudo tee /etc/keepalived/keepalived.conf
+ 
+
+Thực hiện trên server storage-master-2
+
+echo "vrrp_instance VI_1 {  
+    state BACKUP  //
+    interface ens33  
+    virtual_router_id 51  
+    priority 90  //
+    advert_int 1  
+    authentication {  
+        auth_type PASS  
+        auth_pass ZNQDHQL3ZoFp58  
+    }  
+    virtual_ipaddress {  
+        192.168.100.112/24  
+    }  
+}" | sudo tee /etc/keepalived/keepalived.conf
+ 
+
+Thực hiện trên server storage-master-3
+
+echo "vrrp_instance VI_1 {  
+    state BACKUP  //
+    interface ens33  
+    virtual_router_id 51  
+    priority 80  //
+    advert_int 1  
+    authentication {  
+        auth_type PASS  
+        auth_pass ZNQDHQL3ZoFp58  
+    }  
+    virtual_ipaddress {  
+        192.168.100.112/24  
+    }  
+}" | sudo tee /etc/keepalived/keepalived.conf 
+ 
+Thực hiện trên cả 3 servers
+Tạo thư mục và cấu hình glusterfs nfs-shared
+
+# sudo mkdir /data/nfs-shared
+# sudo chown -R nobody:nogroup /data/nfs-shared
+# sudo mount -t glusterfs 192.168.100.112:/vol_devopseduvn_storage /data/nfs-shared
+//mount volumn của glusterfs vào thư mục vừa tạo
+# sudo systemctl restart nfs-kernel-server
+ 
+
+Thêm cấu hình vào /etc/exports 
+
+# echo "/data/nfs-shared/ *(rw,sync,no_subtree_check,fsid=0)" | sudo tee -a /etc/exports
+//config share thư mục này -> xóa mục trước  đó
+# sudo exportfs -ra
+ 
+
+Thực hiện trên 1 server để test
+Cài đặt nfs client
+
+# sudo apt install nfs-common -y
+# mount 192.168.100.112:/data/nfs-shared /data/test //mount data với VIP

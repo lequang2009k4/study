@@ -1,0 +1,45 @@
+namespace: kong
+
+ingressController:
+  enabled: true
+
+proxy: 
+  type: ClusterIP// mặc định là LoadBalancer( ta ko sử dung) mà là clusterIP-> Dùng qua ingress
+  http: //enable  de truy cập
+    enabled: true
+    servicePort: 8000
+  tls:
+    enabled: false
+
+admin:
+  enabled: true
+  type: ClusterIP
+
+  http:
+    enabled: true
+    servicePort: 8001
+    containerPort: 8001
+  ingress:
+    enabled: false // tao ingress riêng
+
+env:// neu ko có-> endpoint admin sẽ phụ thuộc vào domain da khởi chạy của manager nếu ko duoc cau hinh
+  admin_gui_url: "http://kong-manager.devopseduvn.live"
+  admin_gui_api_url: "http://kong-admin.devopseduvn.live"
+
+  database: postgres
+  pg_database: kong
+  pg_user: kong
+  pg_password: devopseduvn
+  pg_host: postgres.shopnow.svc.cluster.local //service.ns.svc.cluster.local
+
+manager:
+  enabled: true
+  type: ClusterIP
+  http:
+    enabled: true
+    servicePort: 8002
+    containerPort: 8002
+  tls:
+    enabled: false
+  ingress:
+    enabled: false

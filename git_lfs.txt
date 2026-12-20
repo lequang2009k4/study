@@ -1,0 +1,14 @@
+git lfs install
+
+git lfs track "*.zip"
+git lfs track "*.ckpt*"
+git lfs track "*.pb"
+
+git add .gitattributes
+
+git add <file_lớn>.zip
+git add Models/model-20180402-114759.ckpt-275.data-00000-of-00001
+git add Models/20180402-114759.pb
+
+git commit -m "Add large file with LFS"
+git push origin main

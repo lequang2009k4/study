@@ -1,0 +1,14 @@
+FROM node:18-alpine
+
+WORKDIR /app
+COPY . .
+
+RUN npm install -g snyk
+RUN npm install synk-to-html -g
+
+ARG SYNK_AUTH_TOKEN
+ENV SNYK_AUTH_TOKEN=$OUTPUT_FILENAME
+
+RUN snyk auth $SNYK_AUTH_TOKEN && snyk 
+test --json | snyk-to-html -o 
+$OUTPUT_FILENAME.html || true

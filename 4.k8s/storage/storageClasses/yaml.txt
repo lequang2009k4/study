@@ -1,0 +1,7 @@
+//namespace không chỉ định=> vì là tài nguyên global cluster
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-storage
+provisioner: kubernetes.io/no-provisioner // cloud có nhiều loại DN sẵn-> chỉ cần dung, onpremis thì không
+volumeBindingMode: WaitForFirstConsumer //tạo cái khả dung luôn ||Khi muốn volume chỉ được tạo khi có một Pod yêu cầu sử dụng

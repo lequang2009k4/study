@@ -1,0 +1,19 @@
+apiVersion: autoscaling/v1 //group autoscaling v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ecommerce-backend-autoscaling
+  namespace: ecommerce
+spec:
+  scaleTargetRef: //xac dinh theo doi giam sát tài nguyên nào
+    apiVersion: apps/v1
+    kind: deployment
+    name: ecommerce-backend-deployment
+  minReplicas: 2  
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50 //gia tri vuot ngương
+
+
+*Các tham số liên quan
+- horizontal-pod-autoscaler-upscale-delay: Khoảng thời gian tối thiểu giữa các lần scale up (mặc định là 3 phút).
+- horizontal-pod-autoscaler-downscale-delay: Khoảng thời gian tối thiểu giữa các lần scale down (mặc định là 5 phút).
+- horizontal-pod-autoscaler-sync-period: Chu kỳ mà HPA kiểm tra lại tài nguyên và cập nhật trạng thái (mặc định là 15 giây).

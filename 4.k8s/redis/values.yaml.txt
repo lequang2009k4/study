@@ -1,0 +1,22 @@
+architecture: replication // khai báo khi redis muốn  dam bảo HA
+
+auth: //xac thực
+  enabled: true //nếu quên, mà trong default ko bật -> thì cũng k được bật
+  password: "devopseduvn"
+
+master:
+  persistence:
+    enabled: true
+    existingClaim: redis-pvc //chỉ  dinh pvc
+    size: 3Gi // thực tế phải tùy vào dự án
+
+replica:
+  replicaCount: 3 // cluster tối thiểu 3
+  persistence:
+    enabled: true
+    existingClaim: redis-pvc //chỉ  dinh pvc
+    size: 3Gi
+
+sentinel: // đảm bảo khả năng fallover
+  enabled: true
+  replicas: 3

@@ -1,0 +1,15 @@
+filebeatConfig:
+    filebeat.yml: |
+      filebeat.inputs:
+      - type: container
+        paths:
+          - /var/log/containers/*.log // toan bo file log
+        processors:
+        - add_kubernetes_metadata:
+            host: ${NODE_NAME}
+            matchers:
+            - logs_path:
+                logs_path: "/var/log/containers/"
+
+      output.logstash: // neu để mặc định, nó sẽ config ghi truc tiep len elastic search
+        hosts: ["logstash-logstash:5044"] //ten service cua logstah-logstah port 5044

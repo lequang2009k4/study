@@ -1,0 +1,29 @@
+sonarqube-check:
+  stage: sonar
+  image: maven:3.9.9-eclipse-temurin-17 //maven java, không làm nặng hệ thống bởi image nào nên cứ lấy mới nhất, làm sao de check dự án version nào cho chính xác-> search
+  variables: // các giá trị bí mật này,ta nên lưu trong Vault
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar" // thư mục lưu cache của sonarqube-> tang tốc do phan tích
+    GIT_DEPTH: "0" // sẽ tiến hành clone toàn bộ lịch sử,   de sonar có thể theo dõi những thay đổi của commit
+    SONAR_HOST_URL: "<SonarQubeServer_URL>" //SonarQube server
+    SONAR_TOKEN: "<SonarQubeServer_TOKEN>" // vào sonar server-> administrator,  dat các giá trị: name nen dat theo uuid( search: uuid random-> coppy) giá trị duy nhất de không the xac dinh duoc qui tac dat ten, type : global analys token( tùy chọn dưới là chỉ định chính xác  user token), exprire in( thường là 30days vì sau mỗi tháng ta sẽ có 1 lần review về hạ tang, hệ thống giúp clean hơn) => Generate có 1 token
+  before_script: // script chạy trước 
+    # - echo "192.168.100.117 sonarqube.devopseduvn.live" >> /etc/hosts  // nếu dung add host
+    - apt-get update && apt-get install -y wget unzip //vì tí sẽ phải down và unzip sonarl-cli
+    - wget --tries=3 https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-7.1.0.4889-linux-x64.zip// search: SonarQube cli-> Linux x64-> dung wget 	de keo ve
+    - unzip sonar-scanner-cli-7.1.0.4889-linux-x64.zip //giai nen
+    - mv sonar-scanner-7.1.0.4889-linux-x64 /opt/sonar-scanner //coppy file chạy vào thư mục de chay
+    - export PATH=$PATH:/opt/sonar-scanner/bin // export vi tri ta vua coppy vao
+  script:
+    - mvn clean compile // hoac mvn install: xoa het moi thứ, build test làm loạt các bước cụ thể, còn compile giúp kiểm tra lỗi cụ thể trong code và nhẹ hơn cái lệnh install
+    - sonar-scanner -Dsonar.java.binaries="./target/classes" -Dsonar.sources="./src/" -Dsonar.projectKey=${CI_PROJECT_NAME} -Dsonar.projectName="$CI_PROJECT_NAME" -Dsonar.projectVersion="${CI_COMMIT_SHORT_SHA}"
+// CI_PROJECT_NAME: bien ben trong gitlab-> no se lay user-service tu dong, ma khong can thu cong
+//projectKey: hien thi ten project, projectName: hien thi url ,nhu title va slug(cach-dung-SonarQube)( key)
+//lay version khong muon sua lien tuc, co the ${CI_COMIT_TAG)_$_{CI_COMMIT_SHORT_SHA} neu muon cu the hon
+  allow_failure: true// khi bị fail thì nó sẽ báo dấu ! như warmning, và các stage tiếp theo vẫn chạy
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+      - ~/.m2/repository //maven ta build ra duoc, vi khi dung comple nó vẫn phải kéo day du m2 repository về
+  tags:
+    - runner-shared-1 

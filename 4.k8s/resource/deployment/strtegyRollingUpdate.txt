@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: car-serv-deployment
+  name: car-serv-deployment
+  namespace: car-serv
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1 #25%, Số Pod mới có thể chạy cùng lúc (vượt quá số lượng mong muốn) 
+      maxUnavailable: 1 #25%, Số Pod cũ có thể bị xóa trước khi Pod mới sẵn sàng
+    type: RollingUpdate //note
+  revisionHistoryLimit: 11
+  selector:
+    matchLabels:
+      app: car-serv-deployment
+  template:
+    metadata:
+      labels:
+        app: car-serv-deployment
+      namespace: car-serv
+    spec:
+      containers:
+        - image: elroydevops/car-serv
+          imagePullPolicy: Always
+          name: car-serv
+          ports:
+            - containerPort: 80
+              name: tcp
+              protocol: TCP

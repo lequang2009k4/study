@@ -1,0 +1,23 @@
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  variables:
+    GIT_STRATEGY: clone
+  script:
+    - docker info
+    - docker build -t $DOCKER_IMAGE .
+    - docker login -u shopnow -p ssfKOPOO549 https://harbor.devopseduvn.live/
+    - docker push $DOCKER_IMAGE
+  tags:
+    - runner-shared-1
+
+deploy:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - kubectl set image deployment/shopnow-user-service-deployment shopnow-user-service=$DOCKER_IMAGE -n shopnow
+  tags:
+    - runner-shared-1

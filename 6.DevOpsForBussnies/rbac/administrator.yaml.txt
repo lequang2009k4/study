@@ -1,0 +1,14 @@
+kind: role
+version: v7
+metadata:
+  name: administrator
+spec:
+  allow:
+    logins: ["root"]// có thể them cac user khac
+    node_labels: 
+      "*": "*" //TAT CA RESSOURCE
+    kubernetes_groups: ["system:masters"] //quyen quan tri k8s
+    rules:
+      - resources: ["*"] //tat ca
+        verbs: ["*"] //tat ca gom nhieu: tao moi, doc, update,xoa,list, watch, access,connect
+  deny: {}

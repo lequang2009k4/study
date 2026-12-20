@@ -1,0 +1,41 @@
+variables:
+/tUSER_PROJECT: "onlineshop"
+/tPATH_PROJECT: 
+"/home/${USER_PROJECT}/${CI_PROJECT_NAME}"
+/n
+stages:
+/t- build
+/t- deploy
+/n
+build:
+/tstage: build
+/tvariables: 
+/t/tGIT_STRATEGY: clone
+/tscript:
+/t/t- dotnet restore
+/ttags:
+/t/t- online-shop-runner-dev-shell
+/tonly:
+/t/t- tags
+/n
+deploy
+/tstage: deploy
+/tvariables:
+/t/tGIT_STRATERY: none
+/tscript:
+/t/t- sudo cp -rf * ${PATH_PROJECT}
+/t/t- sudo chown -R ${USER_PROJECT}. 
+${PATH_PROJECT}
+/t/t- pid=$(sudo netstat -tlpun | grep 
+:5214 | awk '{print $7} | cut -d'/' 
+-f1 || true
+/t/t if[-n "$pid" ];then
+/t/t/t sudo kill -9 ${pid}
+/t/t fi
+/t/t - sudo su ${USER_PROJECT} -c "cd 
+${PATH_PROJECT};nohup dotnet run 
+>log.txt 2>&1 &"
+/ttags
+/t/t- online-shop-runner-dev-shell
+/tonly:
+/t/t- tags

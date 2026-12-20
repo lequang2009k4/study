@@ -1,0 +1,57 @@
+variables:
+    projectName: shoe-ShoppingCart
+    projectVersion: 0.0.1-SNAPSHOT
+    projectUser: shoeshop
+    projectPath: /datas/$projectUser/
+stages:
+    - build
+    - deploy
+    - checklog
+build:
+    variables:
+        GIT_STRATEGY: clone
+    stage: build
+    script:
+        - mvn install -DskipTests=true
+    tags:
+        - lab-server
+    only:
+        - tags
+deploy:
+    variables:
+        GIT_STRATEGY: none
+    when: manual
+    stage: deploy
+    before_script:
+    - >
+        if ps -ef | grep ${projectName}-${projectVersion}.jar | grep -v grep | awk '{print $2}'; then
+            sudo su $projectUser -c "kill -9 $(ps -ef | grep ${projectName}-${projectVersion}.jar | grep -v grep | awk '{print $2}')"
+        else
+            echo "Process is not running"
+        fi
+    script:
+    - >
+        if [ "$GITLAB_USER_LOGIN" == 'quangvl' ]; then
+           sudo cp -rf target/${projectName}-${projectVersion}.jar $projectPath
+           sudo chown -R $projectUser. $projectPath
+           sudo su $projectUser -c "cd $projectPath;nohup java -jar ${projectName}-${projectVersion}.jar >nohup.out 2>&1 &" 
+        else
+            echo "Permission denid"
+            exit 1
+        fi
+    tags:
+        - lab-server
+    only:
+        - tags
+checklog:
+    variables:
+        GIT_STRATEGY: none
+    when: manual
+    stage: checklog
+    script:
+        - sudo su $projectUser -c"cd $projectPath; tail -n 10000 nohup.out"
+    tags:
+        - lab-server
+    only:
+        - tags
+

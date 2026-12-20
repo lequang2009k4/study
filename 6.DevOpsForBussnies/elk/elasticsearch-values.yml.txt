@@ -1,0 +1,7 @@
+//elasticseach can phai co 1 noi luu tru dữ lieu
+//mode: service đã bật với cluster ip 
+//Nếu mà chua hieur sâu về helm chart, khi cần mount dữ lieu mà chưa biết sửa như nào-> Giữ nguyên và sang 1 cách khác
+
+
+## Tìm kiếm và sửa giá trị sau đây: từ 30G thành 5G (phù hợp với bài giảng)
+storage: 5Gi

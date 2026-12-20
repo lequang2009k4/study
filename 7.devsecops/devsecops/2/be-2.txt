@@ -1,0 +1,61 @@
+variables:
+/tUSER_PROJECT: "onlineshop"
+/tPATH_PROJECT: 
+"/home/${USER_PROJECT}/${CI_PROJECT_NAME}"
+/tZIP_VERSION: 
+"${CI_PROJECT_NAME}-$CI_COMMIT_SHORT_SHA-$CI_COMMIT_TAG.zip" 
+#online-shop-backend-aabbccdd-pipeline-be-2_v1.zip
+/n
+stages:
+/t- build
+/t- push
+/t- deploy
+/n
+build:
+/tstage: build
+/tvariables: 
+/t/tGIT_STRATEGY: clone
+/tscript:
+/t/t- donnet restore
+/t/t- zip -r $ZIP_VERSION .
+/ttags:
+/t/t- online-shop-runner-build-shell
+/tonly:
+/t/t- tags
+/n
+push:
+/tstage: push
+/tvariables: 
+/t/tGIT_STRATEGY: none
+/tscript:
+/t/t- curl -X PUT -u 
+$ARTIFACT_USER:$ARTIFACT_PASS -T 
+$ZIP_VERSION 
+"$ARTIFACT_URL/$ZIP_VERSION"
+/ttags:
+/t/t- online-shop-runner-build-shell
+/tonly:
+/t/t- tags
+/n
+deploy
+/tstage: deploy
+/tvariables:
+/t/tGIT_STRATERY: none
+/tscript:
+- sudo su ${USER_PROJECT} -c "cd 
+${PATH_PROJECT}; rm -rf *; curl -u 
+$ARTIFACT_USER:$ARTIFACT_PASS -O 
+$ARTIFACT_URL/$ZIP_VERSION; unzip -o 
+$ZIP_VERSION 
+- pid=$(sudo netstat -tlpun | grep 
+:5214 | awk '{print $7} | cut -d'/' 
+-f1 || true
+if[-n "$pid" ];then
+/t sudo kill -9 ${pid}
+fi
+- sudo su ${USER_PROJECT} -c "cd 
+${PATH_PROJECT};nohup dotnet run 
+>log.txt 2>&1 &
+/ttags
+/t/t- online-shop-runner-dev-shell
+

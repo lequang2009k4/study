@@ -1,0 +1,13 @@
+apiVersion: autoscaling/v1 // group
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ecommerce-backend-autoscaling
+  namespace: ecommerce
+spec:
+  scaleTargetRef: //theo doi tai nguyen nao
+    apiVersion: apps/v1 //giam sat deployment
+    kind: deployment
+    name: ecommerce-backend-deployment
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50 //chi dinh gia tri vuot nguong=> vượt quá 50% sử dụng

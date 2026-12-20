@@ -1,0 +1,4 @@
+volumeMounts:
+            - mountPath: /run/src/main/resources/application.properties //vitrimount
+              name: ecommerce-backend-application-properties-config-volume //ten voulume
+              subPath: application.properties// file làm việc tại thư mục làm việc /run

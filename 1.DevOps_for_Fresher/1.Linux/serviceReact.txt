@@ -1,0 +1,6 @@
+[Service]
+Type=simple
+User=vision
+Restart=on-failure //Khi service bị down, sẽ tự động restart lại
+WorkingDirectory=/projects/vision/
+ExecStart=npm run start -- --port=3000 //Câu lệnh chạy nền

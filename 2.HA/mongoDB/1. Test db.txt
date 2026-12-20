@@ -1,0 +1,20 @@
+Khởi tạo cụm
+
+test> rs.initiate( {
+      _id : "mongodb-cluster-devopseduvn",
+      members: [
+         { _id: 0, host: "server-1:27017" },
+         { _id: 1, host: "server-2:27017" },
+         { _id: 2, host: "server-3:27017" }
+      ]
+   })
+
+mongodb-cluster-devopseduvn [direct: secondary] test> rs.status()
+mongodb-cluster-devopseduvn [direct: primary] test> rs.isMaster()
+
+
+Thêm thử dữ liệu test HA
+
+mongodb-cluster-devopseduvn [direct: primary] test> use devopseduvndb
+mongodb-cluster-devopseduvn [direct: primary] devopseduvndb> db.courses.insertOne({ "name": ["DevOps for freshers", "pipeline DevSecOps", "HA tools"] }) 
+ 

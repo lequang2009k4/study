@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /etc/wireguard
+./wireguard-ui 192.168.100.113 0.0.0.0:5000

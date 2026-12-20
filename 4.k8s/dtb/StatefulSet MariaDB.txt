@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mariadb
+  namespace: ecommerce
+spec:
+  serviceName: mariadb-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mariadb
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      securityContext:
+        fsGroup: 65534 // uid: noboy
+      containers:
+      - name: mariadb
+        image: mariadb:latest
+        env: // set mk mặc định
+        - name: MYSQL_ROOT_PASSWORD
+          value: "devopseduvn"
+        ports: 
+        - containerPort: 3306
+          name: mysql
+        volumeMounts:
+        - name: mariadb-storage //lấy tên set  o duoi
+          mountPath: /var/lib/mysql // noi chua du lieu cua mysql
+      volumes:
+      - name: mariadb-storage  //set tên
+        persistentVolumeClaim:
+          claimName: nfs-pvc //dùng pvc đã setup từ trước

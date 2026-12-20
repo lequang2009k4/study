@@ -1,0 +1,57 @@
+sonarqube-report:
+  stage: report
+  image: node:20 //dung node js
+  before_script:
+    # - echo "192.168.100.117 sonarqube.devopseduvn.live" >> /etc/hosts //add host nếu cần
+    - apt-get update && apt-get install -y chromium //cài công cụ chromium o che do headless (khong giao dien)
+    - npm install puppeteer //install 1 thư vien trong node
+  script:
+    - |
+      cat > screenshot.js <<'EOF' // tao ra 1 file js
+      const puppeteer = require('puppeteer'); // tao 1 bien yeu cau thư viện puppeteer
+	//async -await: bat dong bo
+      (async () => { 
+        const projectId = process.env.CI_PROJECT_NAME;//chứ khong the lay truc tiep CI_PROJECT_NAME
+        const commitShortSha = process.env.CI_COMMIT_SHORT_SHA;
+
+        const browser = await puppeteer.launch({
+          headless: true,
+          args: ['--no-sandbox', '--disable-setuid-sandbox'],
+          executablePath: '/usr/bin/chromium' // excute chinh xac path cua chromium
+        });
+
+        const page = await browser.newPage(); // tao 1 bien mơ tab moi
+        await page.setViewport({ width: 1920, height: 1080 }); //set viewport full HD 1920x 1080
+
+        await page.goto('<SonarqubeServer_URL>/sessions/new?return_to=%2F', { waitUntil: 'networkidle2' });// truy cap url cua sonarqube
+
+        await page.waitForSelector('#login-input', { timeout: 10000 });// chon phan tu
+        await page.type('#login-input', '<SonarqubeServer_User>');// nhap vao trong phan tu do -> user
+
+        await page.waitForSelector('#password-input', { timeout: 10000 });
+        await page.type('#password-input', '<SonarqubeServer_Password>'); // password
+	// login
+        await Promise.all([
+          page.click('button[type="submit"]'),
+          page.waitForNavigation({ waitUntil: 'networkidle2' })
+        ]);
+
+        const issuesUrl = `<SonarqubeServer_URL>/project/issues?id=${projectId}&issueStatuses=OPEN%2CCONFIRMED&types=VULNERABILITY`; //url ket qua
+        await page.goto(issuesUrl, { waitUntil: 'networkidle2' });// di chuyen den url ket qua
+
+        await page.screenshot({ path: 'sonar-report.png', fullPage: true }); // chup man hinh full trang
+
+        await browser.close(); //dong trinh duyet
+      })();
+      EOF
+
+    - node screenshot.js // thuc thi file
+
+    - |
+      curl -s -X POST https://api.telegram.org/bot<Telegram_Token>/sendPhoto 
+        -F chat_id=<Telegram_ChatID> 
+        -F photo=@sonar-report.png 
+        -F caption="SonarQube Report for *${CI_PROJECT_NAME}* (${CI_COMMIT_SHORT_SHA})" 
+        -F parse_mode=Markdown
+  tags:
+    - runner-shared-1

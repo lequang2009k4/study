@@ -1,0 +1,39 @@
+variables:
+/tUSER_PROJECT: "onlineshop"
+/tPATH_PROJECT: 
+"/home/${USER_PROJECT}/${CI_PROJECT_NAME}"
+/n
+stages:
+/t- build
+/t- deploy
+/n
+build:
+/tstage: build
+/tvariables: 
+/t/tGIT_STRATEGY: clone
+/tscript:
+/t/t- npm install --force
+/ttags:
+/t/t- online-shop-runner-dev-shell
+/tonly:
+/t/t- tags
+/n
+deploy
+/tstage: deploy
+/tvariables:
+/t/tGIT_STRATERY: none
+/tscript:
+/t/t- sudo cp -rf * ${PATH_PROJECT}
+/t/t- sleep 5
+/t/t- sudo chown -R ${USER_PROJECT}. 
+${PATH_PROJECT}
+/t/t - sudo su ${USER_PROJECT} -c "cd 
+${PATH_PROJECT};pm2 delete 
+${CI_PROJECT_NAME}"; pm2 start npm 
+--name ${CI_PROJECT_NAMME} --run 
+'start'"
+/ttags
+/t/t- online-shop-runner-dev-shell
+/tonly:
+/t/t- tags
+

@@ -1,0 +1,5 @@
+volume:
+  enabled: true
+  accessMode: ReadWriteOnce
+  existingClaim: "uptime-kuma-pvc"
+//co the su dung ca ingress co san -> DÙNG RANCHER DỄ HƠN

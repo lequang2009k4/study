@@ -1,0 +1,6 @@
+volumes: // vị trí lưu trữ dữ lieu của configmap
+        - configMap:
+            defaultMode: 420
+            name: ecommerce-backend-application-properties-configmap //ten configmap
+          name: ecommerce-backend-application-properties-config-volume// dat ten
+ 
