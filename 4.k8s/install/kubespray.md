@@ -1,53 +1,82 @@
-# Tài nguyên của cụm Kubernetes  
+# Cài đặt cụm Kubernetes trên Ubuntu 24.04 bằng Kubespray
 
-| Hostanme |  IP      | OS       | CPU (tối thiểu) | RAM (tối thiểu) |  Role        |  
-|----------|----------------|------------|--------------|----------|------------------|  
-| k8s-master-1 | 192.168.213.111 | Ubuntu 24.04   | 2            | 3      | Master/Node     |  
-| k8s-master-2 | 192.168.213.112 | Ubuntu 24.04   | 2            | 3      | Master/Node     |  
-| k8s-master-3 | 192.168.213.113 | Ubuntu 24.04   | 2            | 3      | Master/Node     |  
+Cả ba máy chủ đều đóng vai trò master và worker. Máy `k8s-master-1` chạy Ansible và là thành viên duy nhất của nhóm `etcd` trong cấu hình mẫu.
 
-# Cài đặt
-## Thực hiện trên tất cả servers
+## 1. Cấu hình tài nguyên
 
-```bash  
-$ vi /etc/hosts
+| Hostname | Địa chỉ IP | Hệ điều hành | CPU tối thiểu | RAM tối thiểu | Vai trò |
+| --- | --- | --- | ---: | ---: | --- |
+| `k8s-master-1` | `192.168.1.111` | Ubuntu 24.04 | 2 | 3 GB | Master / Worker / etcd |
+| `k8s-master-2` | `192.168.1.112` | Ubuntu 24.04 | 2 | 3 GB | Master / Worker |
+| `k8s-master-3` | `192.168.1.113` | Ubuntu 24.04 | 2 | 3 GB | Master / Worker |
+
+> **Kiểm tra địa chỉ IP trước khi bắt đầu**  
+> Bảng gốc ghi `192.168.213.111` đến `192.168.213.113`. Bản này dùng dải IP trong các lệnh. Nếu địa chỉ thực tế khác, hãy thay đồng bộ trong `/etc/hosts`, các lệnh SSH và `hosts.ini`.
+
+## 2. Chuẩn bị trên cả ba máy chủ
+
+### 2.1. Khai báo tên máy chủ
+
+```bash
+sudo vi /etc/hosts
 ```
 
-```sh
+Thêm ba dòng sau vào tệp và giữ nguyên các mục hiện có.
+
+```text
 192.168.1.111 k8s-master-1
 192.168.1.112 k8s-master-2
 192.168.1.113 k8s-master-3
 ```
 
-```sh
-$ swapoff -a
-$ sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
+### 2.2. Tắt swap
+
+```bash
+sudo swapoff -a
+sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
 ```
 
-## Thực hiện trên server k8s-master-1
-```sh
-$ apt install git python3 python3-pip -y
-$ apt install ansible-core -y
+## 3. Triển khai từ `k8s-master-1`
+
+Chạy tất cả lệnh trong phần này trên `k8s-master-1`.
+
+### 3.1. Cài Git, Python và Ansible
+
+```bash
+sudo apt install git python3 python3-pip -y
+sudo apt install ansible-core -y
 ```
 
-```sh
-$ ssh-keygen -t rsa
-$ ssh-copy-id 192.168.1.111
-$ ssh-copy-id 192.168.1.112
-$ ssh-copy-id 192.168.1.113
+### 3.2. Tạo khóa SSH và sao chép khóa công khai
+
+Dùng tài khoản sẽ chạy Ansible. Nếu đã có khóa phù hợp, bỏ qua lệnh `ssh-keygen` để tránh ghi đè khóa hiện có.
+
+```bash
+ssh-keygen -t rsa
+ssh-copy-id 192.168.1.111
+ssh-copy-id 192.168.1.112
+ssh-copy-id 192.168.1.113
 ```
 
-```sh
-$ git clone https://github.com/kubernetes-incubator/kubespray.git --branch release-2.24
-$ cd kubespray/
-$ cp -rfp inventory/sample inventory/devopseduvn-cluster
+### 3.3. Tải Kubespray và tạo inventory
+
+> Bản gốc tạo thư mục `devopseduvn-cluster` nhưng dùng `beeshoes-cluster` khi mở tệp và chạy playbook. Bản này dùng thống nhất `beeshoes-cluster`.
+
+```bash
+git clone https://github.com/kubernetes-incubator/kubespray.git --branch release-2.24
+cd kubespray/
+cp -rfp inventory/sample inventory/beeshoes-cluster
 ```
 
-```sh
-$ vi inventory/beeshoes-cluster/hosts.ini
+### 3.4. Khai báo các nhóm máy chủ
+
+```bash
+vi inventory/beeshoes-cluster/hosts.ini
 ```
 
-```sh
+Cập nhật nội dung `hosts.ini` theo mẫu sau.
+
+```ini
 [all]
 k8s-master-1  ansible_host=192.168.1.111      ip=192.168.1.111
 k8s-master-2  ansible_host=192.168.1.112      ip=192.168.1.112
@@ -78,10 +107,17 @@ k8s-master-2
 k8s-master-3
 ```
 
-```sh
-$ ansible-playbook -i inventory/beeshoes-cluster/hosts.ini  --become --become-user=root cluster.yml
+### 3.5. Chạy playbook triển khai cụm
+
+Từ thư mục `kubespray/`, chạy lệnh sau.
+
+```bash
+ansible-playbook -i inventory/beeshoes-cluster/hosts.ini  --become --become-user=root cluster.yml
 ```
 
-## Cài đặt tiếp tục nginx-ingress giống hệt bài giảng (Bài 5). 
+## 4. Cài đặt NGINX Ingress
 
-> Chú ý: Kubernetes có thể rất nhanh bị outdate và chắc chắn không có docs nào là mãi mãi vậy nên mình mới phải thêm nhiều phần hướng dẫn mọi người làm sao ra được kết quả đó nên nếu như cài theo tài liệu chưa thành công bạn có thể góp ý vào page [DEVOPSEDU.VN](https://www.facebook.com/devopsedu.vn) để mình cập nhật nhé.
+Sau khi triển khai cụm, tiếp tục cài đặt `nginx-ingress` theo **Bài 5** của khóa học. Tài liệu gốc không kèm lệnh cho bước này.
+
+> **Lưu ý về phiên bản**  
+> Tài liệu dùng nhánh `release-2.24` của Kubespray. Các bước cài đặt có thể thay đổi theo phiên bản. Nếu gặp lỗi khi làm theo bài giảng, bạn có thể gửi phản hồi đến [DEVOPSEDU.VN](https://www.facebook.com/devopsedu.vn).
